@@ -1,0 +1,1 @@
+{"description":"LongTail Alerts proxy: CoinGecko/GeckoTerminal data for the Seeker mobile app. No API key is stored in this repo — the CoinGecko Pro key comes from the COINGECKO_API_KEY env var when set.","engines":{"node":">=18"},"name":"longtail-alerts-proxy","private":true,"version":"1.0.0"}

@@ -6,7 +6,7 @@ A native Android app (Expo + React Native, scaffolded from `npx solana-mobile@la
 
 - **Live app (APK):** GitHub release — see [Releases](https://github.com/agungvg/longtail-alerts/releases)
 - **Demo video (≤3 min):** _link added after recording_
-- **CoinGecko data proxy:** https://longtail-alerts-proxy.vercel.app (source in [`proxy/`](../proxy) — the CoinGecko API key lives on the server only, never in the APK)
+- **CoinGecko data proxy:** https://longtail-alerts-proxy.vercel.app (source in [`proxy/`](proxy) — the CoinGecko API key lives on the server only, never in the APK)
 
 ## How it works
 
@@ -61,7 +61,7 @@ This builds a development client; start the Metro dev server with `npx expo star
 ### The proxy (optional — the hosted one already works)
 
 ```bash
-cd ../proxy
+cd proxy
 npm install
 # set COINGECKO_API_KEY to enable Pro search + holder data
 vercel deploy
@@ -84,7 +84,14 @@ proxy/                   Vercel serverless proxy for CoinGecko (key server-side)
 
 ## Screenshots
 
-_Screenshots of the release build are added after the release APK is verified on device._
+Verified on device 2026-12-06 (Appetize, Pixel 7 / Android 13, release build v1.0.0). PNG captures are added from the next device session; what each screen shows:
+
+1. **Alerts (home)** — the real home screen, no dev launcher. Alerts tab with the lime LongTail accent (lime primary button with dark text, lime active tab), empty state with a centered bell icon and honest copy about the ~15-minute checker cadence.
+2. **Wallet** — Connect button (Mobile Wallet Adapter) plus a "Devnet" label; balance and activity appear after connecting.
+3. **New alert** — token search (name / symbol / mint), token detail as a 2-column stat grid (price / 24h, liquidity / 24h volume), threshold form with a real label per alert type.
+4. **Triggered alert** — status as a soft pill (emerald/amber), history entry with the value that triggered it.
+
+Design: one lime accent system (`#8DC63F` fill + `#1A2E05` dark text, 7.16:1; light-mode accent text `#4D7C0F`, 4.99:1), 4px spacing scale, tabular numerals on prices and balances.
 
 ## License
 
