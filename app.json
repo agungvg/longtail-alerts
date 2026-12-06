@@ -8,7 +8,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "package": "com.anonymous.longtail_alerts",
+      "package": "com.longtail.alerts",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -30,6 +30,14 @@
         }
       ],
       "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#8DC63F",
+          "icon": "./assets/images/icon.png",
+          "mode": "production"
+        }
+      ],
       [
         "expo-splash-screen",
         {
