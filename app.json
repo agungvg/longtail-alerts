@@ -30,6 +30,7 @@
         }
       ],
       "expo-router",
+      "./plugins/with-release-signing",
       [
         "expo-notifications",
         {
