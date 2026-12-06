@@ -34,6 +34,7 @@ import { fetchCheckBatch } from '@/features/alerts/data-access/proxy-client'
 import { ActivationCard } from '@/features/alerts/ui/activation-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiPageHeader } from '@/features/shell/ui/shell-ui-page-header'
+import { useTheme } from '@/features/shell/data-access/use-theme'
 import { formatCompact, formatCount, formatUsd, timeAgo } from '@/features/alerts/util/format'
 
 const BACKGROUND_TASK_LABELS: Record<BackgroundTaskState, string> = {
@@ -46,11 +47,14 @@ const BACKGROUND_TASK_LABELS: Record<BackgroundTaskState, string> = {
 
 function AlertRow({ alert }: { alert: AlertItem }) {
   const status = alert.triggeredAt ? 'Triggered' : alert.active ? 'Active' : 'Paused'
-  const statusColor = alert.triggeredAt
-    ? 'text-amber-600 dark:text-amber-400'
+  // Status as a soft pill (DESIGN-REVIEW.md §4 item 4): darker semantic tones
+  // in light mode so the status passes AA and stops competing with the symbol
+  // (emerald-700 5.48:1, amber-700 5.02:1 on white; dark tones unchanged).
+  const statusPill = alert.triggeredAt
+    ? 'bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300'
     : alert.active
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : 'text-neutral-500 dark:text-neutral-400'
+      ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+      : 'bg-neutral-500/15 text-neutral-600 dark:bg-neutral-400/15 dark:text-neutral-300'
 
   return (
     <Card className="w-full p-4">
@@ -62,15 +66,15 @@ function AlertRow({ alert }: { alert: AlertItem }) {
             </Text>
             <Text className="text-sm text-neutral-600 dark:text-neutral-300">{describeAlert(alert)}</Text>
           </View>
-          <Text className={`text-sm font-semibold ${statusColor}`}>{status}</Text>
+          <Text className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusPill}`}>{status}</Text>
         </View>
         {alert.triggeredAt ? (
-          <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+          <Text className="text-sm tabular-nums text-neutral-600 dark:text-neutral-300">
             Triggered {timeAgo(alert.triggeredAt)} at{' '}
             {alert.type === 'holders_above' ? formatCount(alert.triggeredValue) : formatUsd(alert.triggeredValue)}
           </Text>
         ) : (
-          <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+          <Text className="text-sm tabular-nums text-neutral-600 dark:text-neutral-300">
             Created {timeAgo(alert.createdAt)}
             {alert.lastPrice !== null && alert.lastPrice !== undefined
               ? ` · last price ${formatUsd(alert.lastPrice)}`
@@ -86,7 +90,7 @@ function AlertRow({ alert }: { alert: AlertItem }) {
               {alert.active ? 'Pause' : 'Resume'}
             </Button>
           ) : null}
-          <Button size="sm" variant="outline" onPress={() => deleteAlert(alert.id)}>
+          <Button size="sm" variant="danger" onPress={() => deleteAlert(alert.id)}>
             Delete
           </Button>
         </View>
@@ -98,6 +102,7 @@ function AlertRow({ alert }: { alert: AlertItem }) {
 export function AlertsFeatureEntry() {
   const wallet = useMobileWallet()
   const { account } = wallet
+  const { accentText, mutedColor } = useTheme()
   const alerts = useStore(alertsAtom)
   const activation = useStore(activationAtom)
   const proAvailable = useStore(proAvailableAtom)
@@ -198,12 +203,12 @@ export function AlertsFeatureEntry() {
     <ShellUiPage>
       <ShellUiPageHeader
         description="Price, liquidity and holder alerts for any Solana token — on your phone, where alerts belong."
-        icon={<Ionicons color="#208AEF" name="notifications-outline" size={30} />}
+        icon={<Ionicons color={accentText} name="notifications-outline" size={30} />}
         title="Alerts"
       />
       <ActivationCard />
       <View className="flex-row gap-2">
-        <Button isDisabled={checkNow.isPending || !isActivated} onPress={() => checkNow.mutate()}>
+        <Button isDisabled={checkNow.isPending || !isActivated} variant="outline" onPress={() => checkNow.mutate()}>
           {checkNow.isPending ? 'Checking…' : 'Check now'}
         </Button>
         <Button isDisabled={testNotification.isPending} variant="outline" onPress={() => testNotification.mutate()}>
@@ -225,10 +230,13 @@ export function AlertsFeatureEntry() {
         <Text className="text-sm text-neutral-600 dark:text-neutral-300">{BACKGROUND_TASK_LABELS[taskState]}</Text>
       ) : null}
       {activeAlerts.length === 0 && triggered.length === 0 ? (
-        <Text className="text-base text-neutral-600 dark:text-neutral-300">
-          No alerts yet. Create one from any of CoinGecko&apos;s 51M+ tokens — for example, set a price alert just above
-          the live price and it will fire on the next check.
-        </Text>
+        <View className="items-center gap-2 py-4">
+          <Ionicons color={mutedColor} name="notifications-outline" size={28} />
+          <Text className="text-center text-base text-neutral-600 dark:text-neutral-300">
+            No alerts yet. Create one from any of CoinGecko&apos;s 51M+ tokens — for example, set a price alert just
+            above the live price and it will fire on the next check.
+          </Text>
+        </View>
       ) : null}
       {activeAlerts.map((alert) => (
         <AlertRow key={alert.id} alert={alert} />

@@ -39,6 +39,7 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
             <Card.Title className="flex-1 text-xl font-bold">Balance</Card.Title>
             <Pressable
               accessibilityLabel="Refresh balance"
+              className="min-h-11 min-w-11 items-center justify-center rounded-full"
               disabled={balance.isFetching}
               onPress={() => void balance.refetch()}
             >
@@ -47,7 +48,9 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
           </View>
         </View>
         <View className="gap-1">
-          <Text className="text-2xl font-bold text-neutral-900 text-right dark:text-white">{balanceText}</Text>
+          <Text className="text-2xl font-bold tabular-nums text-neutral-900 text-right dark:text-white">
+            {balanceText}
+          </Text>
           {isStale ? (
             <Text className="text-right text-sm text-neutral-500 dark:text-neutral-400">
               Last known value; refresh failed

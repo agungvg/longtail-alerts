@@ -3,3 +3,23 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/* LongTail accent override (DESIGN-REVIEW.md §4 item 1): HeroUI Native's
+ * primary Button / Checkbox / Chip fill comes from --accent (default: template
+ * blue oklch(0.6204 0.195 253.83)). Override it with the LongTail lime fill
+ * (#8DC63F) and dark text on it (#1A2E05, 7.16:1) in BOTH modes, so the
+ * primary action reads as one lime system instead of a template blue. This
+ * block must stay after the heroui import above (same @layer, later wins). */
+@layer theme {
+  :root {
+    @variant light {
+      --accent: #8dc63f;
+      --accent-foreground: #1a2e05;
+    }
+
+    @variant dark {
+      --accent: #8dc63f;
+      --accent-foreground: #1a2e05;
+    }
+  }
+}

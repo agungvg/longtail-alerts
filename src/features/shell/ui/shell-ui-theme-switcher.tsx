@@ -47,7 +47,8 @@ function ThemeSwitcherItem({
   label: string
   onPress(): void
 }) {
-  const color = isSelected ? '#208AEF' : '#737373'
+  const { accentText } = useTheme()
+  const color = isSelected ? accentText : '#737373'
 
   return (
     <Pressable
@@ -63,7 +64,7 @@ function ThemeSwitcherItem({
       <Text
         className={cn(
           'text-sm font-semibold',
-          isSelected ? 'text-blue-600 dark:text-blue-300' : 'text-neutral-600 dark:text-neutral-300',
+          isSelected ? 'text-[#4D7C0F] dark:text-[#8DC63F]' : 'text-neutral-600 dark:text-neutral-300',
         )}
       >
         {label}

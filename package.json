@@ -15,8 +15,8 @@
     "start": "expo start",
     "web": "expo start --web"
   },
-  "displayName": "Longtail Alerts example",
-  "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
+  "displayName": "Longtail Alerts",
+  "description": "Price, liquidity and holder alerts for any Solana token — a native Android app built with Expo, React Native, Solana Kit and Mobile Wallet Adapter, powered by CoinGecko data.",
   "usecase": "Mobile",
   "keywords": [
     "expo",

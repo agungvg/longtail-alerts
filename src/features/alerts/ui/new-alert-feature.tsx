@@ -9,7 +9,7 @@ import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
 import { useToast } from 'heroui-native/toast'
 import { useEffect, useMemo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
 import {
   activationAtom,
@@ -30,9 +30,20 @@ import {
 } from '@/features/alerts/data-access/proxy-client'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiPageHeader } from '@/features/shell/ui/shell-ui-page-header'
+import { useTheme } from '@/features/shell/data-access/use-theme'
+import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatCompact, formatCount, formatPct, formatUsd } from '@/features/alerts/util/format'
 
 const ALERT_TYPES: AlertType[] = ['price_above', 'price_below', 'liquidity_below', 'holders_above']
+
+// Real label for the threshold input (DESIGN-REVIEW.md §4 item 7) — the
+// placeholder alone is not a label: it disappears the moment the user types.
+const THRESHOLD_LABELS: Record<AlertType, string> = {
+  holders_above: 'Alert when holder count goes above',
+  liquidity_below: 'Alert when liquidity falls below (USD)',
+  price_above: 'Alert when price goes above (USD)',
+  price_below: 'Alert when price goes below (USD)',
+}
 
 function defaultThreshold(type: AlertType, snapshot: TokenSnapshot | null, info: TokenInfo | null): string {
   if (!snapshot) {
@@ -67,6 +78,7 @@ export function NewAlertFeature() {
   const { toast } = useToast()
   const wallet = useMobileWallet()
   const { account } = wallet
+  const { mutedColor } = useTheme()
   const activation = useStore(activationAtom)
 
   const [query, setQuery] = useState('')
@@ -193,37 +205,63 @@ export function NewAlertFeature() {
         placeholder="Search name, symbol, or paste a mint address"
         value={query}
       />
-      {searching ? <Text className="text-sm text-neutral-600 dark:text-neutral-300">Searching…</Text> : null}
+      {searching ? (
+        <View className="flex-row items-center gap-2">
+          <ActivityIndicator color={mutedColor} size="small" />
+          <Text className="text-sm text-neutral-600 dark:text-neutral-300">Searching…</Text>
+        </View>
+      ) : null}
       {searchError ? <Text className="text-sm text-red-600 dark:text-red-400">{searchError}</Text> : null}
       {results.map((token) => (
         <Pressable key={token.address} onPress={() => void selectToken(token)}>
-          <Card className={`w-full p-4 ${selected?.address === token.address ? 'border-2 border-sky-500' : ''}`}>
+          <Card
+            className={`w-full p-4 ${selected?.address === token.address ? 'border-[#4D7C0F] bg-[#8DC63F]/10 dark:border-[#8DC63F] dark:bg-[#8DC63F]/10' : ''}`}
+          >
             <Card.Body className="gap-1">
               <Text className="text-base font-bold text-neutral-900 dark:text-white">
                 {token.symbol ?? token.name ?? 'Token'}
               </Text>
-              <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+              <Text className="text-sm tabular-nums text-neutral-600 dark:text-neutral-300">
                 {token.name ?? ''} · {token.price_usd !== null ? formatUsd(token.price_usd) : 'price —'}
                 {token.change_24h_pct !== null && token.change_24h_pct !== undefined
                   ? ` (${formatPct(token.change_24h_pct)})`
                   : ''}
               </Text>
-              <Text className="text-xs text-neutral-500 dark:text-neutral-400">{token.address}</Text>
+              <Text className="text-xs text-neutral-500 dark:text-neutral-400">{ellipsify(token.address)}</Text>
             </Card.Body>
           </Card>
         </Pressable>
       ))}
       {selected && loadingDetail ? (
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Loading token data…</Text>
+        <View className="flex-row items-center gap-2">
+          <ActivityIndicator color={mutedColor} size="small" />
+          <Text className="text-sm text-neutral-600 dark:text-neutral-300">Loading token data…</Text>
+        </View>
       ) : null}
       {selected && snapshot ? (
         <Card className="w-full p-4">
           <Card.Body className="gap-2">
             <Card.Title className="text-xl font-bold">{snapshot.symbol ?? snapshot.name ?? 'Token'}</Card.Title>
-            <Text className="text-sm text-neutral-600 dark:text-neutral-300">
-              Price {formatUsd(snapshot.price_usd)} ({formatPct(snapshot.price_change_24h_pct)}) · Liquidity{' '}
-              {formatCompact(snapshot.total_reserve_usd)} · 24h volume {formatCompact(snapshot.volume_24h_usd)}
-            </Text>
+            <View className="flex-row gap-3">
+              <View className="flex-1 gap-0.5">
+                <Text className="text-xs text-neutral-500 dark:text-neutral-400">Price</Text>
+                <Text className="text-base font-semibold tabular-nums text-neutral-900 dark:text-white">
+                  {formatUsd(snapshot.price_usd)}
+                </Text>
+                <Text className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+                  {formatPct(snapshot.price_change_24h_pct)} (24h)
+                </Text>
+              </View>
+              <View className="flex-1 gap-0.5">
+                <Text className="text-xs text-neutral-500 dark:text-neutral-400">Liquidity</Text>
+                <Text className="text-base font-semibold tabular-nums text-neutral-900 dark:text-white">
+                  {formatCompact(snapshot.total_reserve_usd)}
+                </Text>
+                <Text className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+                  24h volume {formatCompact(snapshot.volume_24h_usd)}
+                </Text>
+              </View>
+            </View>
             <Text className="text-sm text-neutral-600 dark:text-neutral-300">
               Top pool:{' '}
               {snapshot.top_pool
@@ -254,9 +292,9 @@ export function NewAlertFeature() {
                       style={{ opacity: disabled ? 0.4 : 1 }}
                     >
                       <View
-                        className={`rounded-full px-3 py-2 ${active ? 'bg-sky-500' : 'bg-neutral-200 dark:bg-neutral-800'}`}
+                        className={`rounded-full px-3 py-2 ${active ? 'bg-[#8DC63F]' : 'bg-neutral-200 dark:bg-neutral-800'}`}
                       >
-                        <Text className={active ? 'font-semibold text-white' : 'text-neutral-900 dark:text-white'}>
+                        <Text className={active ? 'font-semibold text-[#1A2E05]' : 'text-neutral-900 dark:text-white'}>
                           {ALERT_TYPE_LABELS[t]}
                         </Text>
                       </View>
@@ -269,12 +307,15 @@ export function NewAlertFeature() {
                   Holder alerts need holder data from the CoinGecko Pro key, which is not configured on the proxy yet.
                 </Text>
               ) : null}
-              <Input
-                keyboardType="decimal-pad"
-                onChangeText={setThreshold}
-                placeholder={type === 'holders_above' ? 'Holder count' : 'Threshold in USD'}
-                value={threshold}
-              />
+              <View className="gap-1">
+                <Text className="text-sm font-semibold text-neutral-900 dark:text-white">{THRESHOLD_LABELS[type]}</Text>
+                <Input
+                  keyboardType="decimal-pad"
+                  onChangeText={setThreshold}
+                  placeholder={type === 'holders_above' ? 'Holder count' : 'Threshold in USD'}
+                  value={threshold}
+                />
+              </View>
               {!isActivated ? (
                 <Text className="text-sm text-amber-600 dark:text-amber-400">
                   Connect your wallet and sign once on the Alerts tab before saving.

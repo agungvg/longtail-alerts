@@ -22,7 +22,7 @@ export function SettingsFeatureCluster() {
 
   return (
     <ShellUiPage>
-      <Card className="gap-4 p-5">
+      <Card className="gap-4 p-4">
         <Card.Body className="gap-1">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="server-outline" size={22} />
@@ -39,7 +39,7 @@ export function SettingsFeatureCluster() {
         />
       </Card>
       {selectedCluster ? (
-        <Card className="gap-4 p-5">
+        <Card className="gap-4 p-4">
           <Card.Body className="gap-1">
             <View className="flex-row items-center gap-2">
               <Ionicons color={tintColor} name="link-outline" size={22} />

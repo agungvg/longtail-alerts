@@ -19,7 +19,7 @@ export function SettingsFeatureEntry() {
       <View className="gap-6">
         <Link asChild href="/settings/cluster">
           <Pressable accessibilityRole="button">
-            <Card className="gap-2 p-5">
+            <Card className="gap-2 p-4">
               <View className="flex-row items-center gap-2">
                 <Ionicons color={tintColor} name="server-outline" size={22} />
                 <Card.Title className="flex-1 text-xl font-bold">Cluster</Card.Title>

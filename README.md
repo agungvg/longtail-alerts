@@ -1,63 +1,91 @@
-# longtail-alerts
+# LongTail Alerts
 
-This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
-[@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
-mobile wallet, read account state, and run example wallet actions.
+**Price, liquidity and holder alerts for any Solana token — on your phone, where alerts actually matter.**
 
-## Technologies
+A native Android app (Expo + React Native, scaffolded from `npx solana-mobile@latest create`) for the Long Tail: Seeker Mobile Apps track. Connect your Solana wallet with Mobile Wallet Adapter, sign once to activate alerts, then watch any of CoinGecko's 51M+ tokens: price above/below, liquidity falling below a level, or holder count crossing a level. A background checker polls every ~15 minutes (the Android minimum) and fires a **local push notification** the moment an alert triggers — no swaps, no trading, no auto-buy, read-only on your funds.
 
-- [@solana/kit](https://www.solanakit.com/)
-- [@wallet-ui/react-native-kit](https://wallet-ui.dev/)
-- [Expo](https://expo.dev)
-- [HeroUI Native](https://heroui.com/docs/native)
-- [Uniwind](https://uniwind.dev/) (Tailwind CSS for React Native)
+- **Live app (APK):** GitHub release — see [Releases](https://github.com/agungvg/longtail-alerts/releases)
+- **Demo video (≤3 min):** _link added after recording_
+- **CoinGecko data proxy:** https://longtail-alerts-proxy.vercel.app (source in [`proxy/`](../proxy) — the CoinGecko API key lives on the server only, never in the APK)
 
-## Included wallet flows
+## How it works
 
-- Connect and disconnect a mobile wallet.
-- Read the connected account balance and recent activity for the selected cluster.
-- Show the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token.
-- Sign a message with the connected account.
-- Sign a memo transaction.
-- Sign a Solana Sign-In payload.
-- Sign and submit a memo transaction after checking the connected account can pay the transaction fee.
+1. **Connect** your wallet (Mobile Wallet Adapter / Seeker Connect) on the Wallet tab.
+2. **Sign to activate** — one message signature binds your wallet + a timestamp to alert activation. No transaction, no fee, no funds move.
+3. **Search** any token by name, symbol or mint address (CoinGecko search via the proxy).
+4. **Create an alert** — four types:
+   - Price above a level
+   - Price below a level
+   - Liquidity (total reserve) below a level
+   - Holders above a count
+5. **Get notified** — the background checker re-evaluates every ~15 minutes and fires a local notification on trigger. **Check now** evaluates immediately; **Test notification** fires a sample notification so you can confirm notifications work.
+6. **Triggered alerts** stay in the history list with the value that triggered them.
 
-## Get started
+## How CoinGecko API is used
 
-1. Install dependencies.
+CoinGecko data is core — every price, reserve and holder number in the app comes from it. The app never calls CoinGecko directly and ships **no API key**: all calls go through a small Vercel proxy (`proxy/`, `https://longtail-alerts-proxy.vercel.app`) that holds the key server-side and allowlists only the endpoints the app needs:
 
-   ```bash
-   npm install
-   ```
+- `GET /api/search?q=` — token search (name / symbol / mint address)
+- `GET /api/token?address=` — live price, 24h change, FDV, market cap, total reserve, volume, top pool
+- `GET /api/check?addresses=` — batch re-check of all active alerts in one call
+- `GET /api/token-info?address=` — holder count, top-10 distribution, mint/freeze authority, honeypot flag (Pro token info)
 
-2. Build and run the Android development client.
+Attribution "Market data: CoinGecko / GeckoTerminal" is on every screen, with a fetched-at timestamp on token detail. Honest limits, shown in the UI instead of guessed: holder alerts are **disabled** while the Pro key is not configured on the proxy (`/api/token-info` answers 503 and the app says so); the background checker runs at most every ~15 minutes (the Android minimum), so a fast pump can pass before a check fires — "Check now" is the instant path.
 
-   ```bash
-   npm run android
-   ```
+## How Solana Mobile is used
 
-This template depends on native modules and `expo-dev-client`, so use a development build instead of Expo Go.
+- Built from the Solana Mobile scaffold (`npx solana-mobile@latest create`, Expo 58 / React Native 0.88).
+- **Mobile Wallet Adapter** (`@solana/kit` + `@wallet-ui/react-native-kit`): connect / disconnect, read balance and recent activity, sign the activation message.
+- **Sign-to-activate**: `executeWalletSignMessage` signs a message binding the wallet address + timestamp; the signature is stored locally (MMKV) as proof of activation. Alerts are one-shot: a triggered alert deactivates itself.
+- Works on mainnet (token data) — the wallet flow itself needs no funds: activation is a message signature, not a transaction.
+- Seeker-ready: shows the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token (from the template).
 
-You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
-feature code lives in `src/features`.
+## Setup
 
-## Wallet and network notes
+```bash
+npm install
+```
 
-- Devnet and Testnet have default RPC URLs. Localhost and Mainnet are disabled until you add an RPC URL in
-  Settings > Cluster.
-- The `.skr` domain and Seeker Genesis Token lookups always read from mainnet through the public
-  `https://api.mainnet-beta.solana.com` RPC, whichever cluster is selected.
-- The app asks the selected mobile wallet to approve connection, message signing, sign-in, transaction signing, and
-  transaction submission requests.
-- The sign-and-send demo creates a Memo Program transaction with the text entered in the app. It checks the wallet
-  balance for the estimated fee before submitting.
+### Run the release build (what judges install)
 
-## Learn more
+The APK is built by GitHub Actions (`.github/workflows/android.yml`, `assembleRelease`, signed with a release keystore stored in GitHub Actions secrets) — download it from [Releases](https://github.com/agungvg/longtail-alerts/releases) and install it on any Android 8+ device or emulator. No dev server needed: the release build bundles the JS, so the app opens straight to the home screen.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Run from source (development build)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Solana documentation](https://solana.com/docs): Learn how to build on Solana.
-- [Solana Kit documentation](https://www.solanakit.com/): Learn how to use the JavaScript SDK for Solana.
-- [Uniwind documentation](https://uniwind.dev/): Learn how to style your app with Tailwind CSS.
-- [Wallet UI documentation](https://wallet-ui.dev/): Learn how to build wallet-enabled Solana apps on web and mobile.
+```bash
+npm run android
+```
+
+This builds a development client; start the Metro dev server with `npx expo start` and connect from the app's dev launcher. Development builds are **not** the submitted artifact — judges should install the release APK.
+
+### The proxy (optional — the hosted one already works)
+
+```bash
+cd ../proxy
+npm install
+# set COINGECKO_API_KEY to enable Pro search + holder data
+vercel deploy
+```
+
+Without `COINGECKO_API_KEY` the proxy still works in keyless mode (established coins in search, live prices/reserves via GeckoTerminal) and holder alerts stay honestly disabled.
+
+## Project structure
+
+```
+src/app/(alerts)/        Alerts tab: list, new-alert flow, history
+src/app/(wallet)/        Wallet tab: connect, balance, activity
+src/app/tools/           Wallet tools (sign message, sign-in, sign-and-send)
+src/features/alerts/     Alert store (MMKV), proxy client, background checker,
+                         notifications, activation card, new-alert UI
+src/features/wallet/     MWA connect / sign / balance / .skr + SGT badge
+plugins/with-release-signing.js   Release signing config (MYAPP_UPLOAD_* props)
+proxy/                   Vercel serverless proxy for CoinGecko (key server-side)
+```
+
+## Screenshots
+
+_Screenshots of the release build are added after the release APK is verified on device._
+
+## License
+
+MIT

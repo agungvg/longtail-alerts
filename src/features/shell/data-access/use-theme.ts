@@ -5,7 +5,17 @@ import { Uniwind, useUniwind } from 'uniwind'
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
 
-const ACTIVE_TINT = '#208AEF'
+// LongTail accent system (DESIGN-REVIEW.md §4 item 1) — one lime accent, not
+// the Expo template's three blues. Lime #8DC63F on white fails (2.04:1), so it
+// only ever appears as a FILL with dark text, or as text on a dark background.
+// - ACCENT_FILL: lime fill for primary buttons/chips, both modes (7.16:1 with ACCENT_ON_FILL)
+// - ACCENT_ON_FILL: lime-950 #1A2E05, text on the lime fill
+// - ACCENT_TEXT_LIGHT: lime-700 #4D7C0F, accent text/icons in light mode (4.99:1 on white)
+// - ACCENT_TEXT_DARK: lime #8DC63F, accent text/icons in dark mode (10.28:1 on black)
+const ACCENT_FILL = '#8DC63F'
+const ACCENT_ON_FILL = '#1A2E05'
+const ACCENT_TEXT_LIGHT = '#4D7C0F'
+const ACCENT_TEXT_DARK = '#8DC63F'
 const BG_DARK = '#000000'
 const BG_LIGHT = '#FFFFFF'
 const FG_DARK = '#FAFAFA'
@@ -20,6 +30,9 @@ const themes: ThemeOption[] = [
 ]
 
 export interface UseThemeResult {
+  accentFill: string
+  accentOnFill: string
+  accentText: string
   activeTheme: Theme
   backgroundColor: string
   foregroundColor: string
@@ -51,16 +64,22 @@ export function useTheme(): UseThemeResult {
   const backgroundColor = isLight ? BG_LIGHT : BG_DARK
   const foregroundColor = isLight ? FG_LIGHT : FG_DARK
   const mutedColor = isLight ? MUTED_LIGHT : MUTED_DARK
+  // The accent text color is the single tint used for tab labels, selected
+  // icons and header tint (light: lime-700 4.99:1 on white; dark: lime 10.28:1).
+  const accentText = isLight ? ACCENT_TEXT_LIGHT : ACCENT_TEXT_DARK
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(backgroundColor).catch(() => undefined)
   }, [backgroundColor])
 
   return {
+    accentFill: ACCENT_FILL,
+    accentOnFill: ACCENT_ON_FILL,
+    accentText,
     activeTheme: hasAdaptiveThemes ? 'system' : theme,
     backgroundColor,
     foregroundColor,
-    iconColor: { default: mutedColor, selected: ACTIVE_TINT },
+    iconColor: { default: mutedColor, selected: accentText },
     indicatorColor: isLight ? '#E6F4FE' : '#102A43',
     isDark,
     isLight,
@@ -69,11 +88,11 @@ export function useTheme(): UseThemeResult {
       headerShadowVisible: false,
       headerStyle: { backgroundColor },
       headerTitleAlign: 'left',
-      headerTintColor: ACTIVE_TINT,
+      headerTintColor: accentText,
       headerTitleStyle: { color: foregroundColor },
     },
     theme,
     themes,
-    tintColor: ACTIVE_TINT,
+    tintColor: accentText,
   }
 }
