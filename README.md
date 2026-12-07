@@ -95,6 +95,14 @@ Verified on device 2026-12-06 — Appetize (Pixel 7 / Android 13, release build 
 ![Home, two alerts active](docs/screenshots/phone-test-45s.png)
 3. **Alerts (home), two alerts** — "QC price falls to $0.000085" and "QC price rises to $0.0002", both Active with Pause/Delete.
 
+Second phone test, 2026-12-07 ~08:27 WIB (Anthropic token, fresh activation):
+
+![Home, two tight Anthropic alerts](docs/screenshots/phone-test2-50s.png)
+4. **Alerts (home), two tight alerts** — "Anthropic price falls to $0.00000157" and "price rises to $0.00000159" (live $0.00000158), both Active.
+
+![Check now result](docs/screenshots/phone-test2-60s.png)
+5. **Check now result** — "Checked 1 token — 0 triggered", each alert updated with "last price $0.00000158 · last liquidity $1.2K".
+
 What each screen shows (also verified in the Appetize session):
 
 1. **Alerts (home)** — the real home screen, no dev launcher. Alerts tab with the lime LongTail accent (lime primary button with dark text, lime active tab), empty state with a centered bell icon and honest copy about the ~15-minute checker cadence.
