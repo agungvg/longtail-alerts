@@ -84,7 +84,18 @@ proxy/                   Vercel serverless proxy for CoinGecko (key server-side)
 
 ## Screenshots
 
-Verified on device 2026-12-06 (Appetize, Pixel 7 / Android 13, release build v1.0.0). PNG captures are added from the next device session; what each screen shows:
+Verified on device 2026-12-06 — Appetize (Pixel 7 / Android 13, release build v1.0.0) for launch + design, and Lyso's own Android phone (~20:14 WIB) for the wallet flow. PNGs below are frames from the phone-test screen recording (1080×1920):
+
+![Sign to activate](docs/screenshots/phone-test-0s.png)
+1. **Sign to activate** — the wallet sign dialog ("LongTail Alerts activation", wallet `72iPStsNn4h9jMpNGqYYP1tTFqx9Epx3IhhUBsgjU3XG`); confirming shows "Alerts activated".
+
+![Home, one alert active](docs/screenshots/phone-test-25s.png)
+2. **Alerts (home)** — "Alerts active, Wallet 72iPS…jU3XG · signed just now", Check now + Test notification enabled, QC alert "price rises to $0.0002" Active.
+
+![Home, two alerts active](docs/screenshots/phone-test-45s.png)
+3. **Alerts (home), two alerts** — "QC price falls to $0.000085" and "QC price rises to $0.0002", both Active with Pause/Delete.
+
+What each screen shows (also verified in the Appetize session):
 
 1. **Alerts (home)** — the real home screen, no dev launcher. Alerts tab with the lime LongTail accent (lime primary button with dark text, lime active tab), empty state with a centered bell icon and honest copy about the ~15-minute checker cadence.
 2. **Wallet** — Connect button (Mobile Wallet Adapter) plus a "Devnet" label; balance and activity appear after connecting.
