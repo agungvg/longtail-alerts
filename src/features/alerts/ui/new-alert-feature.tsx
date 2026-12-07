@@ -8,7 +8,7 @@ import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
 import { useToast } from 'heroui-native/toast'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
 import {
@@ -100,14 +100,25 @@ export function NewAlertFeature() {
   const thresholdValid = threshold.trim() !== '' && Number.isFinite(thresholdValue) && thresholdValue > 0
   const holdersDisabled = holdersUnavailable || info === null
 
+  // Sequence guard (v1.0.1): the debounced effect fires one search per
+  // query, but in-flight promises are never cancelled — a later empty
+  // result (keyless path returns an empty 200 when rate-limited) used to
+  // overwrite good results and flip the list to "not found". Only the
+  // latest query's response may update results / error / spinner.
+  const searchSeq = useRef(0)
+
   useEffect(() => {
     const q = query.trim()
     if (q.length < 2) {
       return
     }
     const timer = setTimeout(() => {
+      const seq = ++searchSeq.current
       void searchTokens(q)
         .then((result) => {
+          if (seq !== searchSeq.current) {
+            return
+          }
           if (result.mode === 'pro') {
             setProAvailable(true)
           } else if (result.mode === 'keyless') {
@@ -117,10 +128,17 @@ export function NewAlertFeature() {
           setSearchError(result.tokens.length === 0 ? 'No Solana token found for that search.' : null)
         })
         .catch((error: unknown) => {
+          if (seq !== searchSeq.current) {
+            return
+          }
           setResults([])
           setSearchError(error instanceof Error ? error.message : 'Search failed — try again.')
         })
-        .finally(() => setSearching(false))
+        .finally(() => {
+          if (seq === searchSeq.current) {
+            setSearching(false)
+          }
+        })
     }, 500)
     return () => clearTimeout(timer)
   }, [query])

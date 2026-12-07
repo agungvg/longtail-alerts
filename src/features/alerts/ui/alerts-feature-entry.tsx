@@ -139,7 +139,7 @@ export function AlertsFeatureEntry() {
       }
       const active = alerts.filter((a) => a.active)
       if (active.length === 0) {
-        return { checked: 0, triggered: 0, holdersUnavailable: false }
+        return { checked: 0, missing: [], triggered: 0, holdersUnavailable: false }
       }
       const result = await runAlertCheck(active)
       for (const { alert, value } of result.triggered) {
@@ -155,14 +155,22 @@ export function AlertsFeatureEntry() {
       return {
         checked: result.checked,
         holdersUnavailable: result.holdersUnavailable,
+        missing: result.missing,
         triggered: result.triggered.length,
       }
     },
     onSuccess: (result) => {
+      // When every active alert sits on a vanished token, checked is 0 —
+      // still say so instead of the misleading "No active alerts to check."
+      const missingNote =
+        result.missing.length > 0
+          ? ` ${result.missing.length} token${result.missing.length === 1 ? '' : 's'} no longer listed.`
+          : ''
       setCheckStatus(
-        result.checked === 0
+        result.checked === 0 && result.missing.length === 0
           ? 'No active alerts to check.'
           : `Checked ${result.checked} token${result.checked === 1 ? '' : 's'} — ${result.triggered} triggered.` +
+              missingNote +
               (result.holdersUnavailable ? ' Holder alerts were skipped: holder data is unavailable right now.' : ''),
       )
     },

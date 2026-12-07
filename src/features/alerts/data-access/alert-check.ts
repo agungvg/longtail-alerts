@@ -15,6 +15,8 @@ export interface CheckResult {
   triggered: TriggeredAlert[]
   /** True when at least one holder alert could not be evaluated (no Pro key). */
   holdersUnavailable: boolean
+  /** Mints that no longer resolve on GeckoTerminal (delisted / dead pools). */
+  missing: string[]
 }
 
 function evaluate(
@@ -36,7 +38,7 @@ function evaluate(
 }
 
 export async function runAlertCheck(activeAlerts: AlertItem[]): Promise<CheckResult> {
-  const result: CheckResult = { checked: 0, holdersUnavailable: false, triggered: [] }
+  const result: CheckResult = { checked: 0, holdersUnavailable: false, missing: [], triggered: [] }
   if (activeAlerts.length === 0) {
     return result
   }
@@ -67,6 +69,11 @@ export async function runAlertCheck(activeAlerts: AlertItem[]): Promise<CheckRes
   for (const alert of activeAlerts) {
     const snapshot = byMint.get(alert.mint)
     if (!snapshot) {
+      // Vanished token (delisted / dead pool): say so instead of silently
+      // skipping it and reporting "0 triggered". One entry per mint.
+      if (!result.missing.includes(alert.mint)) {
+        result.missing.push(alert.mint)
+      }
       continue
     }
     const value = evaluate(alert, snapshot.price_usd, snapshot.total_reserve_usd, holderCounts.get(alert.mint) ?? null)

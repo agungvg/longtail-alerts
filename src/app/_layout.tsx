@@ -2,10 +2,16 @@ import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import { useEffect } from 'react'
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { ensureAlertChannel } from '@/features/alerts/data-access/notifications'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
 export default function Layout() {
+  useEffect(() => {
+    void ensureAlertChannel()
+  }, [])
+
   return (
     <AppProviders>
       <AppTabs />
