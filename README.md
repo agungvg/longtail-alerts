@@ -5,6 +5,7 @@
 A native Android app (Expo + React Native, scaffolded from `npx solana-mobile@latest create`) for the Long Tail: Seeker Mobile Apps track. Connect your Solana wallet with Mobile Wallet Adapter, sign once to activate alerts, then watch any of CoinGecko's 51M+ tokens: price above/below, liquidity falling below a level, or holder count crossing a level. A background checker polls every ~15 minutes (the Android minimum) and fires a **local push notification** the moment an alert triggers — no swaps, no trading, no auto-buy, read-only on your funds.
 
 - **Live app (APK):** GitHub release — see [Releases](https://github.com/agungvg/longtail-alerts/releases)
+- **Current release: v1.0.1** ([download](https://github.com/agungvg/longtail-alerts/releases/download/v1.0.1/app-release.apk), versionCode 2) — notification banner fix: alerts now go through a HIGH-importance Android channel so Test notification pops a banner over the app; token search no longer flips to "not found" on a stale response; Check now reports vanished tokens ("N token(s) no longer listed") instead of silent "0 triggered".
 - **Demo video (≤3 min):** _link added after recording_
 - **CoinGecko data proxy:** https://longtail-alerts-proxy.vercel.app (source in [`proxy/`](proxy) — the CoinGecko API key lives on the server only, never in the APK)
 
